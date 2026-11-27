@@ -1,0 +1,36 @@
+# Fork only: resolves deploy/requirements.txt (every dependency pinned, with hashes) on GitHub's runner, inside a
+# pinned uv image, so the unpinned resolution never runs on our own machines. Pushes the result to the `relock`
+# branch; review its diff, then fast-forward `deploy` onto it.
+name: Relock dependencies
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve
+        # Python minor and platform must match the Dockerfile's base image
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e UV_CACHE_DIR=/tmp/uv -v "$PWD:/src" -w /src \
+            docker.io/astral/uv:0.13.10-python3.13-trixie-slim@sha256:00e2b362982a5ce19eb3a51453ed76af92ccaaedccc0236fae83b27d994ae0f3 \
+            uv pip compile pyproject.toml --upgrade --generate-hashes --only-binary :all: \
+              --python-version 3.13 --python-platform x86_64-manylinux_2_28 \
+              --custom-compile-command "the Relock dependencies workflow (.github/workflows/lock.yml)" \
+              -o deploy/requirements.txt
+
+      - name: Push to relock
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/requirements.txt
+          git diff --staged --quiet && { echo "lock unchanged"; exit 0; }
+          git commit -m "build: relock dependencies"
+          git push --force origin HEAD:relock
