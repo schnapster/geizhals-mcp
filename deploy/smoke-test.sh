@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run an image the way harbinger does (read-only, no capabilities) and use it like a client would:
+# Run an image the way the infra role does (read-only, no capabilities) and use it like a client would:
 # open an MCP session under the public host name, search Geizhals live, and check a foreign Host is refused.
 #
 #   deploy/smoke-test.sh <image>

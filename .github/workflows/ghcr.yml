@@ -1,5 +1,5 @@
 # Fork only: builds this fork's `deploy` branch (upstream main + the container bits) to GHCR.
-# The image is smoke-tested before it is pushed, so watchtower on harbinger only ever sees a working one.
+# The image is smoke-tested before it is pushed, so watchtower on the server only ever sees a working one.
 name: Publish to GHCR
 
 on:
